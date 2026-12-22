@@ -2,14 +2,40 @@
 
 Copyright (c) 2026 NoraStory and contributors.
 
-The **documentation and curation** in this repository (README.md, the short cards under `skills/`, the index spreadsheet `目录索引.xlsx`, and the generated data under `data/`) are licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
+The **documentation and curation** in this repository (README.md, the short cards under `skills/`, the original Agent Skill instructions and templates under `skills/frontend-design/`, the index spreadsheet `目录索引.xlsx`, and the generated data under `data/`) are licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 
 You are free to share and adapt this material for any purpose, provided that you give appropriate credit, link to the license, and indicate if changes were made. The full legal code is available at:
 
 https://creativecommons.org/licenses/by/4.0/legalcode
 
+## Original scripts
+
+The original build and validation scripts under `scripts/` are licensed under the **MIT License**.
+
+### MIT License
+
+Copyright (c) 2026 NoraStory and contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 ## Upstream projects
 
-This repository only collects and organizes links and descriptions. It does **not** claim ownership of any upstream project. All source code, designs, fonts, icons, and trademarks remain the property of their respective authors and contributors, and are governed by each project's own license. Per-entry license information is recorded in `README.md` and `data/repos.json`; always verify the upstream repository before commercial use.
+This repository contains original work and also collects and organizes links and descriptions. It does **not** claim ownership of any upstream project. All source code, designs, fonts, icons, trademarks, articles, datasets, and media remain the property of their respective authors and contributors, and are governed by each project's own license and terms. Per-entry license information is recorded in `README.md` and `data/repos.json`; Skill-specific sources and third-party notices are recorded in `skills/frontend-design/references/sources.md` and `THIRD_PARTY_NOTICES.md`. Always verify the upstream repository before commercial use or redistribution.
 
 If you believe an entry is misattributed or should not be listed, please open an issue and it will be corrected or removed promptly.

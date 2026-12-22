@@ -72,7 +72,7 @@ else {
 }
 
 # 4. Cards
-$cards = @(Get-ChildItem (Join-Path $root 'skills') -Filter '*.md')
+$cards = @(Get-ChildItem (Join-Path $root 'skills') -Filter '*.md' -File)
 if ($cards.Count -ne $entries.Count) { $errors += "skills/ has $($cards.Count) cards, expected $($entries.Count)." }
 foreach ($e in $entries) {
     $cardPath = Join-Path $root "skills/$($e.slug).md"
@@ -83,7 +83,125 @@ foreach ($e in $entries) {
     if ($card -notmatch [regex]::Escape($e.stars.ToString('N0'))) { $errors += "Card star mismatch: $($e.slug).md" }
 }
 
-# 5. xlsx
+# 5. Original Agent Skills
+function Test-SkillName {
+    param([string]$Name)
+    if ([string]::IsNullOrWhiteSpace($Name) -or $Name.Length -gt 64) { return $false }
+    if ($Name.StartsWith('-') -or $Name.EndsWith('-') -or $Name.Contains('--')) { return $false }
+    foreach ($char in $Name.ToCharArray()) {
+        $code = [int]$char
+        $isLower = $code -ge 97 -and $code -le 122
+        $isDigit = $code -ge 48 -and $code -le 57
+        if (-not $isLower -and -not $isDigit -and $char -ne '-') { return $false }
+    }
+    return $true
+}
+
+function Get-MarkdownTargets {
+    param([string]$Text)
+    $targets = @()
+    $cursor = 0
+    while ($cursor -lt $Text.Length) {
+        $labelEnd = $Text.IndexOf('](', $cursor)
+        if ($labelEnd -lt 0) { break }
+        $targetStart = $labelEnd + 2
+        $targetEnd = $Text.IndexOf(')', $targetStart)
+        if ($targetEnd -lt 0) { break }
+        $target = $Text.Substring($targetStart, $targetEnd - $targetStart).Trim()
+        if ($target.Length) { $targets += $target }
+        $cursor = $targetEnd + 1
+    }
+    return $targets
+}
+
+$skillFiles = @(Get-ChildItem (Join-Path $root 'skills') -Filter 'SKILL.md' -File -Recurse)
+$originalSkillPath = Join-Path $root 'skills/frontend-design/SKILL.md'
+if (-not (Test-Path $originalSkillPath -PathType Leaf)) { $errors += 'Missing original Skill: skills/frontend-design/SKILL.md' }
+if ($skillFiles.Count -lt 1) { $errors += 'No nested Agent Skill found under skills/.' }
+if (-not $readme.Contains('## 原创前端设计 Skill')) { $errors += 'README is missing the original Skill section.' }
+if (-not $readme.Contains('skills/frontend-design/SKILL.md')) { $errors += 'README does not link to the original Skill.' }
+if (-not (Test-Path (Join-Path $root 'THIRD_PARTY_NOTICES.md') -PathType Leaf)) { $errors += 'THIRD_PARTY_NOTICES.md is missing.' }
+
+$requiredOriginalFiles = @(
+    'references/intake.md',
+    'references/web-design.md',
+    'references/web-components.md',
+    'references/mobile-design.md',
+    'references/mobile-components.md',
+    'references/desktop-design.md',
+    'references/desktop-controls.md',
+    'references/direction.md',
+    'references/foundations.md',
+    'references/principles.md',
+    'references/design-documents.md',
+    'references/quality.md',
+    'references/sources.md',
+    'references/media.md',
+    'assets/DESIGN.web.example.md',
+    'assets/DESIGN.mobile.example.md',
+    'assets/DESIGN.desktop.example.md'
+)
+$originalSkillDir = Join-Path $root 'skills/frontend-design'
+foreach ($relative in $requiredOriginalFiles) {
+    $requiredPath = Join-Path $originalSkillDir $relative
+    if (-not (Test-Path $requiredPath -PathType Leaf)) { $errors += "Original Skill file missing: $relative" }
+    elseif ((Get-Item $requiredPath).Length -eq 0) { $errors += "Original Skill file is empty: $relative" }
+}
+
+$rootFullPath = [IO.Path]::GetFullPath($root).TrimEnd([IO.Path]::DirectorySeparatorChar)
+$rootPrefix = $rootFullPath + [IO.Path]::DirectorySeparatorChar
+foreach ($skillFile in $skillFiles) {
+    $lines = @(Get-Content $skillFile.FullName)
+    $content = Get-Content $skillFile.FullName -Raw
+    if ($content.Contains('[TODO:')) { $errors += "Unfinished Skill scaffold: $($skillFile.FullName)" }
+    if ($lines.Count -lt 4 -or $lines[0] -ne '---') {
+        $errors += "Skill frontmatter is missing: $($skillFile.FullName)"
+        continue
+    }
+    $frontmatterEnd = -1
+    for ($i = 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -eq '---') { $frontmatterEnd = $i; break }
+    }
+    if ($frontmatterEnd -lt 1) {
+        $errors += "Skill frontmatter is not closed: $($skillFile.FullName)"
+        continue
+    }
+    $frontmatter = @($lines[1..($frontmatterEnd - 1)])
+    $nameLine = $frontmatter | Where-Object { $_.StartsWith('name: ') } | Select-Object -First 1
+    $descriptionLine = $frontmatter | Where-Object { $_.StartsWith('description: ') } | Select-Object -First 1
+    if (-not $nameLine) { $errors += "Skill name is missing: $($skillFile.FullName)" }
+    else {
+        $name = $nameLine.Substring('name: '.Length).Trim()
+        if (-not (Test-SkillName $name)) { $errors += "Invalid Skill name: $name" }
+        if ($name -cne $skillFile.Directory.Name) { $errors += "Skill name/directory mismatch: $name vs $($skillFile.Directory.Name)" }
+    }
+    if (-not $descriptionLine) { $errors += "Skill description is missing: $($skillFile.FullName)" }
+    else {
+        $description = $descriptionLine.Substring('description: '.Length).Trim()
+        if (-not $description.Length -or $description.Length -gt 1024) { $errors += "Skill description length is invalid: $($skillFile.FullName)" }
+    }
+
+    $skillMarkdown = @(Get-ChildItem $skillFile.Directory.FullName -Filter '*.md' -File -Recurse)
+    foreach ($markdown in $skillMarkdown) {
+        $markdownText = Get-Content $markdown.FullName -Raw
+        foreach ($target in (Get-MarkdownTargets $markdownText)) {
+            if ($target.StartsWith('http://') -or $target.StartsWith('https://') -or $target.StartsWith('mailto:') -or $target.StartsWith('#')) { continue }
+            if ($target.Contains('://')) { continue }
+            $localTarget = $target.Split('#')[0].Split('?')[0].Trim()
+            if (-not $localTarget) { continue }
+            if ($localTarget.StartsWith('<') -and $localTarget.EndsWith('>')) { $localTarget = $localTarget.Substring(1, $localTarget.Length - 2) }
+            $localTarget = [Uri]::UnescapeDataString($localTarget)
+            $destination = [IO.Path]::GetFullPath((Join-Path $markdown.Directory.FullName $localTarget))
+            if ($destination -cne $rootFullPath -and -not $destination.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                $errors += "Skill link escapes repository: $($markdown.FullName) -> $target"
+                continue
+            }
+            if (-not (Test-Path $destination -PathType Leaf)) { $errors += "Broken local Skill link: $($markdown.FullName) -> $target" }
+        }
+    }
+}
+
+# 6. xlsx
 $xlsxPath = Join-Path $root '目录索引.xlsx'
 if (-not (Test-Path $xlsxPath)) { $errors += '目录索引.xlsx is missing.' }
 else {
@@ -106,7 +224,7 @@ wb.xlsx.readFile(process.argv[1]).then(() => {
     }
 }
 
-# 6. Live GitHub metadata
+# 7. Live GitHub metadata
 if (-not $SkipLive) {
     foreach ($e in $entries) {
         $jq = '{stars: .stargazers_count, license: .license.spdx_id, archived: .archived}'
@@ -128,7 +246,7 @@ if (-not $SkipLive) {
     }
 }
 
-Write-Host "Entries: $($entries.Count) | Categories: $(@($entries.category | Sort-Object -Unique).Count) | Cards: $($cards.Count)"
+Write-Host "Entries: $($entries.Count) | Categories: $(@($entries.category | Sort-Object -Unique).Count) | Cards: $($cards.Count) | Agent Skills: $($skillFiles.Count)"
 if ($warnings.Count) {
     Write-Host "Warnings ($($warnings.Count)):"
     $warnings | ForEach-Object { Write-Host "  - $_" }
@@ -138,4 +256,4 @@ if ($errors.Count) {
     $errors | ForEach-Object { Write-Host "  - $_" }
     exit 1
 }
-Write-Host 'PASS: README, data, cards and xlsx are consistent.'
+Write-Host 'PASS: README, data, cards, Agent Skills and xlsx are consistent.'

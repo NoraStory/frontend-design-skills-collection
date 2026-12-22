@@ -2,14 +2,14 @@
 
 # 开源前端设计技能合集
 
-**73 个高星、许可证清晰的 open-source 前端设计项目，按使用场景整理。**
+**73 个高星、许可证清晰的 open-source 前端设计项目，按使用场景整理；另含原创 frontend-design Skill。**
 
 ![项目数](https://img.shields.io/badge/projects-73-111827?style=flat-square)
 ![许可证](https://img.shields.io/badge/licenses-MIT%20%7C%20Apache--2.0%20%7C%20BSD%20%7C%20ISC%20%7C%20MPL%20%7C%20CC%20%7C%20OFL-0f766e?style=flat-square)
 ![数据日期](https://img.shields.io/badge/data-2026--11--02-2563eb?style=flat-square)
 ![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)
 
-<sub>[落地页与营销页](#cat-1) · [SaaS 控制台与仪表盘](#cat-2) · [电商与商业转化](#cat-3) · [作品集与个人站](#cat-4) · [文档站与内容站](#cat-5) · [动效与滚动叙事](#cat-6) · [设计系统与 Token](#cat-7) · [UI 组件库](#cat-8) · [排版、字体与图标](#cat-9) · [数据可视化](#cat-10) · [视觉编辑器与 AI 辅助出稿](#cat-11) · [演示、图形与视觉叙事](#cat-12)</sub>
+<sub>[落地页与营销页](#cat-1) · [SaaS 控制台与仪表盘](#cat-2) · [电商与商业转化](#cat-3) · [作品集与个人站](#cat-4) · [文档站与内容站](#cat-5) · [动效与滚动叙事](#cat-6) · [设计系统与 Token](#cat-7) · [UI 组件库](#cat-8) · [排版、字体与图标](#cat-9) · [数据可视化](#cat-10) · [视觉编辑器与 AI 辅助出稿](#cat-11) · [演示、图形与视觉叙事](#cat-12) · [原创 Skill](#original-skill)</sub>
 
 </div>
 
@@ -196,6 +196,23 @@
 | [React Flow](<https://github.com/xyflow/xyflow>) | 适合节点编辑器、工作流编排和 AI Agent 流程可视化。 | 38,866 | MIT |
 | [Marp](<https://github.com/marp-team/marp>) | 适合从 Markdown 快速生成品牌一致的技术演示和课件。 | 12,709 | MIT |
 
+<a id="original-skill"></a>
+
+## 原创前端设计 Skill
+
+为网页、移动端和桌面端创建、改造或评审前端设计。先通过提问确认平台、技术栈、核心任务、控件策略和真实素材，再按平台选择设计系统、组件、动效与验收标准；适用于新界面、重设计、DESIGN.md、UI/动效库选择和设计质量审查，不用于跳过需求直接套模板。
+
+这不是新的链接合集，而是把收集层沉淀成的可执行设计工作流。**先问清平台和技术栈，再检索；Web、Mobile、Desktop 分别设计和验收。**
+
+- **入口**：[skills/frontend-design/SKILL.md](skills/frontend-design/SKILL.md)，包含第 0 步提问门槛、平台路由和交付规则。
+- **网页端**：CSS token、响应式、WCAG、Web 组件与动效来源。
+- **移动端**：SwiftUI、Expo/React Native、Flutter、pt/dp、safe area、Stringers 与 Reduce Motion。
+- **桌面端**：WinUI 3、Electron、Tauri、窗口、键鼠、原生与自定义控件。
+- **项目模板**：[Web](skills/frontend-design/assets/DESIGN.web.example.md)、[Mobile](skills/frontend-design/assets/DESIGN.mobile.example.md)、[Desktop](skills/frontend-design/assets/DESIGN.desktop.example.md) 三份独立 DESIGN.md 示例。
+- **来源与媒体**：[sources.md](skills/frontend-design/references/sources.md) 记录许可证与核实日期，[media.md](skills/frontend-design/references/media.md) 区分视频、交互 demo 和静态图。
+- **第三方声明**：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **验证**：运行 `npm run verify`，同时检查集合一致性和原创 Skill 结构。
+
 ## 致谢开源作者
 
 感谢以下作者与组织。同一维护者合并为一行，括号内是其在本清单中的项目；也感谢所有项目的贡献者与社区。
@@ -271,5 +288,5 @@
 
 ## 免责声明
 
-本仓库只做收集与整理，**不拥有任何上游项目的版权**。代码、设计、字体、图标与商标归原作者及贡献者所有，使用时请遵守各项目自己的许可证。收录不代表安全审计或商业适用性背书。
+本仓库包含原创 Skill 与上游收集，**不拥有任何上游项目的版权**。原创部分的授权见 `LICENSE`；上游代码、设计、字体、图标、商标、文章、数据集与媒体归原作者及贡献者所有，使用时请遵守各项目自己的许可证与条款。收录不代表安全审计或商业适用性背书。
 

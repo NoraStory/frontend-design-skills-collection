@@ -38,10 +38,16 @@ $categoryNotes = @{
 $date = $entries[0].collectedAt
 $total = $entries.Count
 $uniqueAuthors = @($entries | Group-Object author)
+$originalSkillPath = Join-Path $root 'skills/frontend-design/SKILL.md'
+if (-not (Test-Path $originalSkillPath)) { throw 'Original Skill is missing: skills/frontend-design/SKILL.md' }
+$descriptionLine = Get-Content $originalSkillPath | Where-Object { $_.StartsWith('description: ') } | Select-Object -First 1
+if (-not $descriptionLine) { throw 'Original Skill is missing its description.' }
+$originalSkillDescription = $descriptionLine.Substring('description: '.Length).Trim()
 
 function Format-Num([int]$n) { return $n.ToString('N0') }
 
 $nav = ($categoryOrder | ForEach-Object { $i = [array]::IndexOf($categoryOrder, $_); "[$($_)](#cat-$($i + 1))" }) -join ' · '
+$nav = "$nav · [原创 Skill](#original-skill)"
 
 $sb = [System.Text.StringBuilder]::new()
 function Add-Text([string]$text) { [void]$sb.AppendLine($text) }
@@ -50,9 +56,9 @@ Add-Text '<div align="center">'
 Add-Text ''
 Add-Text '# 开源前端设计技能合集'
 Add-Text ''
-Add-Text '**73 个高星、许可证清晰的 open-source 前端设计项目，按使用场景整理。**'
+Add-Text "**$total 个高星、许可证清晰的 open-source 前端设计项目，按使用场景整理；另含原创 frontend-design Skill。**"
 Add-Text ''
-Add-Text '![项目数](https://img.shields.io/badge/projects-73-111827?style=flat-square)'
+Add-Text "![项目数](https://img.shields.io/badge/projects-$total-111827?style=flat-square)"
 Add-Text '![许可证](https://img.shields.io/badge/licenses-MIT%20%7C%20Apache--2.0%20%7C%20BSD%20%7C%20ISC%20%7C%20MPL%20%7C%20CC%20%7C%20OFL-0f766e?style=flat-square)'
 Add-Text "![数据日期](https://img.shields.io/badge/data-$($date -replace '-', '--')-2563eb?style=flat-square)"
 Add-Text '![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)'
@@ -82,6 +88,23 @@ for ($i = 0; $i -lt $categoryOrder.Count; $i++) {
     Add-Text ''
 }
 
+Add-Text '<a id="original-skill"></a>'
+Add-Text ''
+Add-Text '## 原创前端设计 Skill'
+Add-Text ''
+Add-Text $originalSkillDescription
+Add-Text ''
+Add-Text '这不是新的链接合集，而是把收集层沉淀成的可执行设计工作流。**先问清平台和技术栈，再检索；Web、Mobile、Desktop 分别设计和验收。**'
+Add-Text ''
+Add-Text '- **入口**：[skills/frontend-design/SKILL.md](skills/frontend-design/SKILL.md)，包含第 0 步提问门槛、平台路由和交付规则。'
+Add-Text '- **网页端**：CSS token、响应式、WCAG、Web 组件与动效来源。'
+Add-Text '- **移动端**：SwiftUI、Expo/React Native、Flutter、pt/dp、safe area、Stringers 与 Reduce Motion。'
+Add-Text '- **桌面端**：WinUI 3、Electron、Tauri、窗口、键鼠、原生与自定义控件。'
+Add-Text '- **项目模板**：[Web](skills/frontend-design/assets/DESIGN.web.example.md)、[Mobile](skills/frontend-design/assets/DESIGN.mobile.example.md)、[Desktop](skills/frontend-design/assets/DESIGN.desktop.example.md) 三份独立 DESIGN.md 示例。'
+Add-Text '- **来源与媒体**：[sources.md](skills/frontend-design/references/sources.md) 记录许可证与核实日期，[media.md](skills/frontend-design/references/media.md) 区分视频、交互 demo 和静态图。'
+Add-Text '- **第三方声明**：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。'
+Add-Text '- **验证**：运行 `npm run verify`，同时检查集合一致性和原创 Skill 结构。'
+Add-Text ''
 Add-Text '## 致谢开源作者'
 Add-Text ''
 Add-Text '感谢以下作者与组织。同一维护者合并为一行，括号内是其在本清单中的项目；也感谢所有项目的贡献者与社区。'
@@ -94,7 +117,7 @@ foreach ($g in $sortedAuthors) {
 Add-Text ''
 Add-Text '## 免责声明'
 Add-Text ''
-Add-Text '本仓库只做收集与整理，**不拥有任何上游项目的版权**。代码、设计、字体、图标与商标归原作者及贡献者所有，使用时请遵守各项目自己的许可证。收录不代表安全审计或商业适用性背书。'
+Add-Text '本仓库包含原创 Skill 与上游收集，**不拥有任何上游项目的版权**。原创部分的授权见 `LICENSE`；上游代码、设计、字体、图标、商标、文章、数据集与媒体归原作者及贡献者所有，使用时请遵守各项目自己的许可证与条款。收录不代表安全审计或商业适用性背书。'
 Add-Text ''
 
 $readme = Join-Path $root 'README.md'
@@ -102,7 +125,7 @@ $readme = Join-Path $root 'README.md'
 
 # Keep short cards factually aligned with README.
 $skillsDir = Join-Path $root 'skills'
-Get-ChildItem $skillsDir -Filter '*.md' | Remove-Item -Force
+Get-ChildItem $skillsDir -Filter '*.md' -File | Remove-Item -Force
 foreach ($e in $entries) {
     $card = @"
 # $($e.name)

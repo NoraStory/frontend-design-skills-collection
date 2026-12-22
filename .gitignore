@@ -7,3 +7,17 @@ data/raw-extras.json
 .DS_Store
 Thumbs.db
 ~$*.xlsx
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.json
+*.local.yaml
+*.local.yml
+local.settings.json
+secrets/

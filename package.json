@@ -1,8 +1,8 @@
 {
   "name": "frontend-design-skills-collection",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "A curated collection of high-quality open-source frontend design skills, UI systems, templates and tools.",
+  "description": "An original platform-separated frontend design Agent Skill plus a curated collection of UI systems, templates and tools.",
   "scripts": {
     "build:data": "pwsh -NoProfile -File scripts/build-data.ps1",
     "build:docs": "pwsh -NoProfile -File scripts/build-docs.ps1",
